@@ -18,7 +18,7 @@ class MainWindow(QMainWindow):
         self.psus = {"LV": {"address": "test LV", "port": 5555},
                      "HV": {"address": "test HV", "port": 5556},
                      "DMM": {"address": "test DMM", "port": 5557}}
-        self.julabo_address = "Julabo Test"
+        self.julabo_port = "COM12::INST"
 
         # Create a central widget and set it as the main window's central widget
         self.central_widget = QWidget(self)
@@ -35,7 +35,7 @@ class MainWindow(QMainWindow):
             self.process_rows.append(row)
             self.layout.addWidget(row)
 
-        self.julabo_row = JulaboRow(self.julabo_address)
+        self.julabo_row = JulaboRow(self.julabo_port)
         self.layout.addWidget(self.julabo_row)
 
 

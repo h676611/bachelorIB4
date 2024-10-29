@@ -8,14 +8,13 @@ from led_widget import LedWidget  # Assuming led_widget.py has your LedWidget cl
 from julabo_remote.src.julabo import JULABO
 
 class JulaboRow(QWidget):
-    def __init__(self, address, led_size=15, parent=None):
+    def __init__(self, port, led_size=15, parent=None):
         super().__init__(parent)
 
-        self.address = address
         self.led_size = led_size
         self.device_powered_on = False  # Track power state for toggle behavior
-        self.port = "/dev/cu.usbmodem00000000050C1"
-        self.julabo = JULABO(self.port)
+        self.port = port
+        self.julabo = None
 
         # Main layout with header
         self.main_layout = QVBoxLayout(self)
@@ -32,7 +31,7 @@ class JulaboRow(QWidget):
         address_label = QLabel("PyVISA Address")
         self.device_combo = QComboBox(self)
         self.populate_device_list()
-        self.device_combo.addItem(self.address)
+        self.device_combo.addItem(self.port)
         self.row_layout.addWidget(address_label, 1, 0)
         self.row_layout.addWidget(self.device_combo, 2, 0)
 
@@ -83,6 +82,8 @@ class JulaboRow(QWidget):
             self.power_on()
 
     def power_on(self):
+        if not self.julabo:
+            self.julabo = JULABO(self.device_combo.currentText())
         try:
             self.julabo.set_power(1)
         except Exception as e:
