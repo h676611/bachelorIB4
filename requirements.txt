@@ -1,0 +1,7 @@
+QLed
+pyvisa
+pyvisa-py
+zmq
+numpy
+influxdb_client
+pyserial
