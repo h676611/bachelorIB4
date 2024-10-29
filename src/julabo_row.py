@@ -65,9 +65,14 @@ class JulaboRow(QWidget):
         self.main_layout.addLayout(self.row_layout)
 
     def populate_device_list(self):
-        rm = pyvisa.ResourceManager()
-        devices = rm.list_resources()
-        self.device_combo.addItems(devices)
+        """Populate the dropdown with available serial ports."""
+        ports = serial.tools.list_ports.comports()
+        self.device_combo.clear()
+        if not ports:
+            self.device_combo.addItem("No ports available")
+        else:
+            for port in ports:
+                self.device_combo.addItem(port.device)
 
     def set_temperature(self):
         try:
