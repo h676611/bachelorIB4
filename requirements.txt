@@ -5,3 +5,4 @@ zmq
 numpy
 influxdb_client
 pyserial
+PyQt5
