@@ -35,7 +35,9 @@ class JulaboRow(QWidget):
         address_label = QLabel("PyVISA Address")
         self.device_combo = QComboBox(self)
         self.populate_device_list()
-        self.device_combo.addItem(self.port)
+        if self.port not in [self.device_combo.itemText(i) for i in range(self.device_combo.count())]:
+            self.device_combo.addItem(self.port)
+        self.device_combo.setCurrentText(self.port)
         self.row_layout.addWidget(address_label, 1, 0)
         self.row_layout.addWidget(self.device_combo, 2, 0)
 

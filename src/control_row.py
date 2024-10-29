@@ -62,8 +62,10 @@ class ControlRow(QWidget):
         # Dropdown for PyVISA devices
         device_label = QLabel("PyVISA Address")
         self.device_combo = QComboBox(self)
-        self.device_combo.addItem(self.address)
         self.populate_device_list()
+        if self.address not in [self.device_combo.itemText(i) for i in range(self.device_combo.count())]:
+            self.device_combo.addItem(self.address)
+        self.device_combo.setCurrentText(self.address)
         self.row_layout.addWidget(device_label, 1, 0)
         self.row_layout.addWidget(self.device_combo, 2, 0)
 
