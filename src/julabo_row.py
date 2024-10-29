@@ -4,8 +4,12 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt
 import pyvisa
+import serial.tools.list_ports
+
 from led_widget import LedWidget  # Assuming led_widget.py has your LedWidget class
 from julabo_remote.src.julabo import JULABO
+
+
 
 class JulaboRow(QWidget):
     def __init__(self, port, led_size=15, parent=None):
@@ -93,7 +97,7 @@ class JulaboRow(QWidget):
             self.julabo.set_power(1)
         except Exception as e:
             print(f"An error occured when turning on chiller: {e}")
-        status = self.julabo.status()
+        status = self.julabo.get_status()
         if status:
             self.device_powered_on = True
             self.led.on()

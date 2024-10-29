@@ -3,22 +3,21 @@ import os
 sys.path.append(os.getcwd())
 
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
-from control_row import ControlRow  # Import the new row class
+from control_row import ControlRow
 from julabo_row import JulaboRow
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        # Set up the main window
-        self.setWindowTitle("Process Control with LEDs")  # Set window title
-        self.resize(1000, 600)  # Set window size
 
-        #"name": "default pyvisa address"
+        self.setWindowTitle("PSU Hub")
+        self.resize(1000, 600)
+        
         self.psus = {"LV": {"address": "test LV", "port": 5555},
                      "HV": {"address": "test HV", "port": 5556},
                      "DMM": {"address": "test DMM", "port": 5557}}
-        self.julabo_port = "COM12::INST"
+        self.julabo_port = "COM12"
 
         # Create a central widget and set it as the main window's central widget
         self.central_widget = QWidget(self)
@@ -26,7 +25,6 @@ class MainWindow(QMainWindow):
 
         # Create a vertical layout for the main window
         self.layout = QVBoxLayout(self.central_widget)
-
 
         self.process_rows = []
 
