@@ -40,11 +40,11 @@ class ControlRow(QWidget):
         self.token = os.environ["INFLUX_TOKEN"]
 
         if self.name == "LV":
-            self.psu = HMP4040()
+            self.psu = HMP4040(verbose=True)
         elif self.name == "HV":
-            self.psu = K2450()
+            self.psu = K2450(verbose=True)
         elif self.name == "DMM":
-            self.psu = K6500()
+            self.psu = K6500(verbose=True)
         else:
             raise ValueError(f"Unsipported name: {self.name}")
 
@@ -128,7 +128,7 @@ class ControlRow(QWidget):
                              port=self.spin_box.value())
             self.psu.start_queue()
         except Exception as e:
-            print(f"Error connecting {self.name} PSU")
+            print(f"Error connecting to {self.name} PSU")
             return
         _id = self.psu.get_id()
         if _id:

@@ -4,3 +4,4 @@ julabo_remote/
 psu_remote/
 influx_scripts/
 env/
+*#

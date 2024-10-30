@@ -13,8 +13,8 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("PSU Hub")
         self.resize(1000, 600)
-        
-        self.psus = {"LV": {"address": "test LV", "port": 5555},
+
+        self.psus = {"LV": {"address": "ASRL5::INSTR", "port": 5555},
                      "HV": {"address": "test HV", "port": 5556},
                      "DMM": {"address": "test DMM", "port": 5557}}
         self.julabo_port = "COM12"

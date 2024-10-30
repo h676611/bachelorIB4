@@ -1,5 +1,5 @@
 from PyQt5.QtWidgets import (
-    QWidget, QVBoxLayout, QGridLayout, QLabel, QComboBox, QDoubleSpinBox, 
+    QWidget, QVBoxLayout, QGridLayout, QLabel, QComboBox, QDoubleSpinBox,
     QLineEdit, QPushButton
 )
 from PyQt5.QtCore import Qt
@@ -94,7 +94,7 @@ class JulaboRow(QWidget):
 
     def power_on(self):
         if not self.julabo:
-            self.julabo = JULABO(self.device_combo.currentText())
+            self.julabo = JULABO(self.device_combo.currentText(), verbose=True)
         try:
             self.julabo.set_power(1)
         except Exception as e:
