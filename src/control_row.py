@@ -140,6 +140,7 @@ class ControlRow(QWidget):
             self.led.on()
             self.start_button.setChecked(True)
             self.start_button.setText("Stop")
+            self.logger.info(f"{self.name} communication established")
         else:
             self.logger.warning(f"Handshake failed with {self.name} PSU")
 

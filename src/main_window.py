@@ -5,7 +5,7 @@ sys.path.append(os.getcwd())
 from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
 from control_row import ControlRow
 from julabo_row import JulaboRow
-
+from src.helpers import get_logger
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -18,6 +18,7 @@ class MainWindow(QMainWindow):
                      "HV": {"address": "USB0::0x05E6::0x2450::04424778::INSTR", "port": 5556},
                      "DMM": {"address": "USB0::0x05E6::0x6500::04543021::INSTR", "port": 5557}}
         self.julabo_port = "COM12"
+        self.logger = get_logger("main window", log_level="INFO", verbose=True)
 
         # Create a central widget and set it as the main window's central widget
         self.central_widget = QWidget(self)
@@ -32,9 +33,11 @@ class MainWindow(QMainWindow):
             row = ControlRow(name, address=data["address"], port=data["port"])
             self.process_rows.append(row)
             self.layout.addWidget(row)
+            self.logger.info(f"{name} control row initiated")
 
         self.julabo_row = JulaboRow(self.julabo_port)
         self.layout.addWidget(self.julabo_row)
+        self.logger.info("Julabo control initiated")
 
 
 if __name__ == "__main__":

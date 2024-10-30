@@ -20,7 +20,7 @@ class JulaboRow(QWidget):
         self.device_powered_on = False  # Track power state for toggle behavior
         self.port = port
         self.julabo = None
-        self.logger = get_logger(f"{name} control row", log_level="INFO",
+        self.logger = get_logger(f"Julabo control", log_level="INFO", verbose=True)
 
         # Main layout with header
         self.main_layout = QVBoxLayout(self)
