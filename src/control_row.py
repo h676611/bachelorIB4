@@ -124,9 +124,8 @@ class ControlRow(QWidget):
 
     def start(self):
         try:
-            self.psu.connect_psu("pyvisa", address=self.device_combo.currentText(),
-                             port=self.spin_box.value())
-            self.psu.start_queue()
+            self.psu.connect_psu("pyvisa", address=self.device_combo.currentText())
+            self.psu.start_queue(port=self.spin_box.value())
         except Exception as e:
             print(f"Error connecting to {self.name} PSU")
             return
@@ -168,13 +167,13 @@ class ControlRow(QWidget):
         while self.influx_logging and self.process_running:
             now = time.time()
             if now - prev > self.influx_rate:
-                for i,db in ennumerate(["", "_2"]):
+                for i,db in enumerate(["", "_2"]):
                     if "LV" in self.name:
                         channel = 1 if i==0 else 3
                         self.psu.set_channel(channel)
                     voltage = self.psu.get_voltage()
                     current = self.psu.get_current()
-                    push_data(f"{self.bucket}{self.db}", self.measurement, f"{self.name}_voltage",voltage, self.token, self.url, self.org)
-                    push_data(f"{self.bucket}{self.db}", self.measurement, f"{self.name}_current", current, self.token, self.url, self.org)
+                    push_data(f"{self.bucket}{db}", self.measurement, f"{self.name}_voltage",voltage, self.token, self.url, self.org)
+                    push_data(f"{self.bucket}{db}", self.measurement, f"{self.name}_current", current, self.token, self.url, self.org)
 
                 prev = now

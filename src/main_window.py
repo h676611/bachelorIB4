@@ -15,8 +15,8 @@ class MainWindow(QMainWindow):
         self.resize(1000, 600)
 
         self.psus = {"LV": {"address": "ASRL5::INSTR", "port": 5555},
-                     "HV": {"address": "test HV", "port": 5556},
-                     "DMM": {"address": "test DMM", "port": 5557}}
+                     "HV": {"address": "USB0::0x05E6::0x2450::04424778::INSTR", "port": 5556},
+                     "DMM": {"address": "USB0::0x05E6::0x6500::04543021::INSTR", "port": 5557}}
         self.julabo_port = "COM12"
 
         # Create a central widget and set it as the main window's central widget
