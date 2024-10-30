@@ -6,10 +6,10 @@ from PyQt5.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QWidget
 from control_row import ControlRow
 from julabo_row import JulaboRow
 
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-
 
         self.setWindowTitle("PSU Hub")
         self.resize(1000, 600)

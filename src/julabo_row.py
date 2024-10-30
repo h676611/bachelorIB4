@@ -8,6 +8,7 @@ import serial.tools.list_ports
 
 from led_widget import LedWidget  # Assuming led_widget.py has your LedWidget class
 from julabo_remote.src.julabo import JULABO
+from src.helpers import get_logger
 
 
 
@@ -19,6 +20,7 @@ class JulaboRow(QWidget):
         self.device_powered_on = False  # Track power state for toggle behavior
         self.port = port
         self.julabo = None
+        self.logger = get_logger(f"{name} control row", log_level="INFO",
 
         # Main layout with header
         self.main_layout = QVBoxLayout(self)
@@ -84,7 +86,7 @@ class JulaboRow(QWidget):
         try:
             self.julabo.set_setpoint_temp(self.temp_set_point.value())
         except Exception as e:
-            print(f"An error occured when setting chiller setpoint: {e}")
+            self.logger.info(f"An error occured when setting chiller setpoint: {e}")
 
     def toggle_power(self):
         if self.device_powered_on:
@@ -98,21 +100,21 @@ class JulaboRow(QWidget):
         try:
             self.julabo.set_power(1)
         except Exception as e:
-            print(f"An error occured when turning on chiller: {e}")
+            self.logger.info(f"An error occured when turning on chiller: {e}")
         status = self.julabo.get_status()
         if status:
             self.device_powered_on = True
             self.led.on()
             self.power_button.setText("Power Off")
         else:
-            print(f"Handshake with chiller failed")
+            self.logger.warning(f"Handshake with chiller failed")
 
     def power_off(self):
         try:
             self.julabo.set_power(0)
         except Exception as e:
-            print(f"An error occured when turning off chiller: {e}")
+            self.logger.info(f"An error occured when turning off chiller: {e}")
         self.device_powered_on = False
         self.led.off()
         self.power_button.setText("Power On")
-        print("Powered off the Julabo device")
+        self.logger.info("Powered off the Julabo device")

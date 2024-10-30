@@ -19,6 +19,7 @@ from psu_remote.src.psu_hmp4040 import HMP4040
 from psu_remote.src.psu_k2450 import K2450
 from psu_remote.src.mm_k6500 import K6500
 from influx_scripts.scripts.write_value import push_data
+from src.helpers import get_logger
 
 class ControlRow(QWidget):
     def __init__(self, name, address="test", port=5555, led_size=15, parent=None):
@@ -29,6 +30,8 @@ class ControlRow(QWidget):
         self.address = address
         self.port = port
         self.process_running = False
+        self.logger = get_logger(f"{name} control row", log_level="INFO",
+                                 verbose=True)
 
         #influx settings
         self.influx_logging = False
@@ -111,12 +114,14 @@ class ControlRow(QWidget):
         self.device_combo.addItems(devices)
 
     def toggle_process(self):
+        self.logger.debug("toggle process button pressed")
         if self.process_running:
             self.stop()
         else:
             self.start()
 
     def toggle_log(self):
+        self.logger.debug("toggle log button pressed")
         if self.influx_logging:
             self.stop_logging()
         else:
@@ -127,7 +132,7 @@ class ControlRow(QWidget):
             self.psu.connect_psu("pyvisa", address=self.device_combo.currentText())
             self.psu.start_queue(port=self.spin_box.value())
         except Exception as e:
-            print(f"Error connecting to {self.name} PSU")
+            self.logger.info(f"Error connecting to {self.name} PSU")
             return
         _id = self.psu.get_id()
         if _id:
@@ -136,7 +141,7 @@ class ControlRow(QWidget):
             self.start_button.setChecked(True)
             self.start_button.setText("Stop")
         else:
-            print(f"Handshake failed with {self.name} PSU")
+            self.logger.warning(f"Handshake failed with {self.name} PSU")
 
     def stop(self):
         self.psu.stop_queue()
@@ -151,7 +156,7 @@ class ControlRow(QWidget):
         self.logging_thread.start()
         self.log_button.setChecked(True)
         self.log_button.setText("Stop logging")
-        print(f"Logging to Influx started for {self.name} PSU")
+        self.logger.info(f"Logging to Influx started for {self.name} PSU")
 
     def stop_logging(self):
         self.influx_logging = False
@@ -160,7 +165,7 @@ class ControlRow(QWidget):
             self.logging_thread = None
         self.log_button.setChecked(False)
         self.log_button.setText("Log to Influx")
-        print(f"Logging to Influx stopped for {self.name} PSU")
+        self.logger.info(f"Logging to Influx stopped for {self.name} PSU")
 
     def log_data(self):
         prev = time.time()
