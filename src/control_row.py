@@ -192,16 +192,17 @@ class ControlRow(QWidget):
             self.psu.set_channel(self.channel_box.value())
         self.psu.set_current(self.I_box.value())
         self.psu.set_voltage(self.V_box.value())
-        self.psu.set_output(1)
+        self.psu.set_output(True)
         self.power_button.setChecked(True)
         self.power_button.setText("Off")
+        self.power = True
 
     def power_off(self):
         self.logger.debug(f"powering down the {self.name} PSU")
         self.logger.debug(f"powering on the {self.name} PSU")
         if self.channel_box:
             self.psu.set_channel(self.channel_box.value())
-        self.psu.set_output(0)
+        self.psu.set_output(False)
         self.power_button.setChecked(False)
         self.power_button.setText("On")
 
