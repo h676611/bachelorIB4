@@ -5,6 +5,7 @@ import os
 from PyQt5.QtWidgets import (QWidget,
                              QComboBox,
                              QSpinBox,
+                             QDoubleSpinBox,
                              QPushButton,
                              QHBoxLayout,
                              QLabel,
@@ -30,8 +31,10 @@ class ControlRow(QWidget):
         self.address = address
         self.port = port
         self.process_running = False
+        self.power = False
         self.logger = get_logger(f"{name} control row", log_level="INFO",
                                  verbose=True)
+        self.font_size = 16
 
         #influx settings
         self.influx_logging = False
@@ -56,7 +59,7 @@ class ControlRow(QWidget):
 
         # Header label
         header_label = QLabel(f"{self.name} Connection")
-        header_label.setStyleSheet("font-weight: bold; font-size: 14px;")
+        header_label.setStyleSheet("font-weight: bold; font-size: 25px;")
         self.main_layout.addWidget(header_label, alignment=Qt.AlignCenter)
 
         # Grid layout for aligned labels and widgets
@@ -64,6 +67,7 @@ class ControlRow(QWidget):
 
         # Dropdown for PyVISA devices
         device_label = QLabel("PyVISA Address")
+        device_label.setStyleSheet(f"font-size: {self.font_size}px;")
         self.device_combo = QComboBox(self)
         self.populate_device_list()
         if self.address not in [self.device_combo.itemText(i) for i in range(self.device_combo.count())]:
@@ -74,6 +78,7 @@ class ControlRow(QWidget):
 
         # Spin box for port
         spin_label = QLabel("Port")
+        spin_label.setStyleSheet(f"font-size: {self.font_size}px;")
         self.spin_box = QSpinBox(self)
         self.spin_box.setRange(0, 9999)
         self.spin_box.setValue(self.port)
@@ -100,6 +105,7 @@ class ControlRow(QWidget):
 
         # Status LED as the last component
         status_label = QLabel("Status")
+        status_label.setStyleSheet(f"font-size: {self.font_size}px;")
         status_label.setAlignment(Qt.AlignCenter)
         self.led = LedWidget(size=self.led_size)
         self.row_layout.addWidget(status_label, 1, 4)
@@ -108,10 +114,94 @@ class ControlRow(QWidget):
         # Add the row layout to the main layout
         self.main_layout.addLayout(self.row_layout)
 
+        vspacer = QSpacerItem(0, 50, QSizePolicy.Preferred,
+                              QSizePolicy.Minimum)
+
+
+        if self.name == "DMM":
+            #add some vertical space between rows
+            self.main_layout.addItem(vspacer)
+            #the rest of the init is just necessary for LV and HV
+            return
+
+        #row for controlling the psu:
+        self.control_layout = QGridLayout()
+
+        #channel
+        if self.name == "LV":
+            channel_label = QLabel("Channel")
+            channel_label.setStyleSheet(f"font-size: {self.font_size}px;")
+            self.channel_box = QSpinBox(self)
+            self.channel_box.setRange(1,4)
+            self.channel_box.setValue(1)
+            self.control_layout.addWidget(channel_label, 0, 0)
+            self.control_layout.addWidget(self.channel_box, 1, 0)
+
+        #voltage
+        V_label = QLabel("Voltage [V]")
+        V_label.setStyleSheet(f"font-size: {self.font_size}px;")
+        self.V_box = QDoubleSpinBox(self)
+        self.V_box.setRange(-100., 100.)
+        self.V_box.setValue(-10. if self.name == "HV" else 3.0)
+        self.control_layout.addWidget(V_label, 0, 1)
+        self.control_layout.addWidget(self.V_box, 1, 1)
+
+        #current
+        I_label = QLabel("Current [A]")
+        I_label.setStyleSheet(f"font-size: {self.font_size}px;")
+        self.I_box = QDoubleSpinBox(self)
+        self.I_box.setRange(-10, 10)
+        if self.name == "HV":
+            self.I_box.setDecimals(6)
+            self.I_box.setValue(0.000001)
+        elif self.name == "LV":
+            self.I_box.setValue(5.55)
+        self.control_layout.addWidget(I_label, 0, 2)
+        self.control_layout.addWidget(self.I_box, 1, 2)
+
+        #toggle on
+        self.power_button = QPushButton("On", self)
+        self.power_button.setCheckable(True)
+        self.power_button.clicked.connect(self.toggle_on)
+        self.control_layout.addWidget(self.power_button, 1, 3)
+
+        self.main_layout.addLayout(self.control_layout)
+        self.main_layout.addItem(vspacer)
+
+
     def populate_device_list(self):
         rm = pyvisa.ResourceManager()
         devices = rm.list_resources()  # List all connected PyVISA devices
         self.device_combo.addItems(devices)
+
+    def toggle_on(self):
+        self.logger.debug("power button pressed")
+        if self.process_running:
+            if self.power:
+                self.power_off()
+            else:
+                self.power_on()
+        else:
+            self.logger.error("Cannot power on, no PSU connected")
+
+    def power_on(self):
+        self.logger.debug(f"powering on the {self.name} PSU")
+        if self.channel_box:
+            self.psu.set_channel(self.channel_box.value())
+        self.psu.set_current(self.I_box.value())
+        self.psu.set_voltage(self.V_box.value())
+        self.psu.set_output(1)
+        self.power_button.setChecked(True)
+        self.power_button.setText("Off")
+
+    def power_off(self):
+        self.logger.debug(f"powering down the {self.name} PSU")
+        self.logger.debug(f"powering on the {self.name} PSU")
+        if self.channel_box:
+            self.psu.set_channel(self.channel_box.value())
+        self.psu.set_output(0)
+        self.power_button.setChecked(False)
+        self.power_button.setText("On")
 
     def toggle_process(self):
         self.logger.debug("toggle process button pressed")
@@ -122,10 +212,13 @@ class ControlRow(QWidget):
 
     def toggle_log(self):
         self.logger.debug("toggle log button pressed")
-        if self.influx_logging:
-            self.stop_logging()
+        if self.process_running:
+            if self.influx_logging:
+                self.stop_logging()
+            else:
+                self.start_logging()
         else:
-            self.start_logging()
+             self.logger.error("Cannot log to influx, no connection to PSU!")
 
     def start(self):
         try:

@@ -21,13 +21,14 @@ class JulaboRow(QWidget):
         self.port = port
         self.julabo = None
         self.logger = get_logger(f"Julabo control", log_level="INFO", verbose=True)
+        self.font_size = 16
 
         # Main layout with header
         self.main_layout = QVBoxLayout(self)
 
         # Header label
         header_label = QLabel("Julabo Control")
-        header_label.setStyleSheet("font-weight: bold; font-size: 14px;")
+        header_label.setStyleSheet("font-weight: bold; font-size: 25px;")
         self.main_layout.addWidget(header_label, alignment=Qt.AlignCenter)
 
         # Grid layout for aligned widgets
@@ -35,6 +36,7 @@ class JulaboRow(QWidget):
 
         # Dropdown for PyVISA address
         address_label = QLabel("PyVISA Address")
+        address_label.setStyleSheet(f"font-size: {self.font_size}px;")
         self.device_combo = QComboBox(self)
         self.populate_device_list()
         if self.port not in [self.device_combo.itemText(i) for i in range(self.device_combo.count())]:
@@ -45,6 +47,7 @@ class JulaboRow(QWidget):
 
         # Spin box for temperature set point with two decimal precision
         temp_set_label = QLabel("Temperature Set Point")
+        temp_set_label.setStyleSheet(f"font-size: {self.font_size}px;")
         self.temp_set_point = QDoubleSpinBox(self)
         self.temp_set_point.setDecimals(2)
         self.temp_set_point.setRange(-50.0, 150.0)
@@ -65,6 +68,7 @@ class JulaboRow(QWidget):
 
         # Status LED as last item in the row
         status_label = QLabel("Status")
+        status_label.setAlignment(Qt.AlignCenter)
         self.led = LedWidget(size=self.led_size)
         self.row_layout.addWidget(status_label, 1, 5)
         self.row_layout.addWidget(self.led, 2, 5)
