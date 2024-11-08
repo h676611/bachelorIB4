@@ -136,6 +136,8 @@ class ControlRow(QWidget):
             self.channel_box.setValue(1)
             self.control_layout.addWidget(channel_label, 0, 0)
             self.control_layout.addWidget(self.channel_box, 1, 0)
+        else:
+            self.channel_box = None
 
         #voltage
         V_label = QLabel("Voltage [V]")
