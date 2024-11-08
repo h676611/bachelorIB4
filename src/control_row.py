@@ -205,6 +205,7 @@ class ControlRow(QWidget):
         self.psu.set_output(False)
         self.power_button.setChecked(False)
         self.power_button.setText("On")
+        self.power = False
 
     def toggle_process(self):
         self.logger.debug("toggle process button pressed")
