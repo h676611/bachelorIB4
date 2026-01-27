@@ -1,0 +1,15 @@
+{
+    "verbose": true,
+    "mode": "pyvisa",
+    "address": "ASRL9::INSTR",
+    "tag": "",
+    "path": "output/",
+    "start": 0.01,
+    "end": 0.001,
+    "step": 0.001,
+    "step_time": 1,
+    "limit": 30,
+    "show": false,
+    "plot": true,
+    "samples": 10
+}

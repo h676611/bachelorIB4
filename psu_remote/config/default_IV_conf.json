@@ -1,0 +1,17 @@
+{
+    "verbose": true,
+    "mode": "pyvisa",
+    "address": "USB0::0x05E6::0x2450::04424778::INSTR",
+    "tag": "",
+    "path": "output",
+    "start": 0,
+    "end": 40,
+    "step": 1,
+    "step_time": 1,
+    "limit": 0.0001,
+    "show": false,
+    "plot": true,
+    "samples": 10,
+    "hyst": false,
+    "hyst_iters": -1
+}
